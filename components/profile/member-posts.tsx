@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import { FileText, Plus } from "lucide-react";
 import { usePlatform } from "@/providers/platform-provider";
 import PostCard from "@/components/feed/post-card";
@@ -47,9 +48,14 @@ export default function MemberPosts({
         </div>
       )}
       {hasMore && (
-        <button className="secondary" disabled={loading} onClick={loadMore}>
-          Load more posts
-        </button>
+        <InfiniteScroll
+          hasMore={hasMore}
+          loading={loading}
+          error={error}
+          itemCount={data.length}
+          onLoadMore={loadMore}
+          label="Loading posts…"
+        />
       )}
     </div>
   );

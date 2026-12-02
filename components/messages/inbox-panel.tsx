@@ -1,3 +1,4 @@
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import { MessageSquare } from "lucide-react";
 import ConversationItem from "./conversation-item";
 import InboxSearch from "./inbox-search";
@@ -51,13 +52,14 @@ export default function InboxPanel({
           </p>
         )}
         {hasMore && (
-          <button
-            className="text-button"
-            disabled={loading}
-            onClick={onLoadMore}
-          >
-            Load more conversations
-          </button>
+          <InfiniteScroll
+            hasMore={hasMore}
+            loading={loading}
+            error={error}
+            itemCount={conversations.length}
+            onLoadMore={onLoadMore}
+            label="Loading conversations…"
+          />
         )}
         {!loading && visible.length === 0 && (
           <p className="inbox-empty">

@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import {
   emptyResults,
   minSearchLength,
@@ -73,13 +74,14 @@ function GroupResults({ query, group }: { query: string; group: SearchGroup }) {
         />
       )}
       {paged && list.hasMore && (
-        <button
-          className="secondary"
-          disabled={list.loading}
-          onClick={list.loadMore}
-        >
-          Load more
-        </button>
+        <InfiniteScroll
+          hasMore={list.hasMore}
+          loading={list.loading}
+          error={list.error}
+          itemCount={list.rows.length}
+          onLoadMore={list.loadMore}
+          label="Loading results…"
+        />
       )}
     </>
   );

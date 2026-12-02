@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import { api, apiMessage, queryPath } from "@/lib/api";
 import {
   type Dispatch,
@@ -27,9 +28,11 @@ export function useInfiniteList<T>(
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [exhausted, setExhausted] = useState(false);
   const [tick, setTick] = useState(0);
   const request = useRef(0);
   const busy = useRef(false);
+  const nextOffset = useRef(0);
   const key = JSON.stringify([path, params, limit]);
   const latest = useRef({ path, params, limit });
   latest.current = { path, params, limit };
@@ -38,11 +41,15 @@ export function useInfiniteList<T>(
     const id = ++request.current;
     busy.current = true;
     setLoading(true);
+    setLoadingMore(false);
+    setError("");
     const { path: p, params: q, limit: l } = latest.current;
     api<Page<T>>(queryPath(p, { ...q, limit: l, offset: 0 }))
       .then(
         (r) => {
           if (id !== request.current) return;
+          nextOffset.current = r.items.length;
+          setExhausted(r.items.length < l);
           setData(r);
           setError("");
         },
@@ -56,20 +63,20 @@ export function useInfiniteList<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, tick]);
 
-  const hasMore = data.items.length < data.total;
-  const loaded = useRef(0);
-  loaded.current = data.items.length;
+  const hasMore = !exhausted && nextOffset.current < data.total;
 
   const loadMore = useCallback(() => {
-    if (busy.current || loaded.current >= data.total) return;
+    if (busy.current || exhausted || nextOffset.current >= data.total) return;
     const id = request.current;
     busy.current = true;
     setLoadingMore(true);
     const { path: p, params: q, limit: l } = latest.current;
-    api<Page<T>>(queryPath(p, { ...q, limit: l, offset: loaded.current }))
+    api<Page<T>>(queryPath(p, { ...q, limit: l, offset: nextOffset.current }))
       .then(
         (r) => {
           if (id !== request.current) return;
+          nextOffset.current += r.items.length;
+          setExhausted(r.items.length < l);
           setData((d) => {
             const seen = new Set(
               d.items.map((i) => (i as { id?: string }).id).filter(Boolean),
@@ -94,7 +101,7 @@ export function useInfiniteList<T>(
         busy.current = false;
         setLoadingMore(false);
       });
-  }, [data.total]);
+  }, [data.total, exhausted]);
 
   return {
     data,
@@ -113,36 +120,25 @@ export type InfiniteFeed<T> = ReturnType<typeof useInfiniteList<T>>;
 
 /** Sentinel + status line. Place it directly under the list it feeds. */
 export function InfiniteFooter<T>({ feed }: { feed: InfiniteFeed<T> }) {
-  const ref = useRef<HTMLDivElement>(null);
   const { hasMore, loading, loadingMore, loadMore, data, error } = feed;
   const count = data.items.length;
 
-  // Re-created after every page so a sentinel that is still on screen
-  // (short page, tall window) immediately asks for the next one.
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || !hasMore || loading || error) return;
-    const observer = new IntersectionObserver(
-      (entries) => entries.some((e) => e.isIntersecting) && loadMore(),
-      { rootMargin: "320px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [hasMore, loading, loadMore, count, error]);
-
   return (
-    <div ref={ref} className="ac-infinite" aria-live="polite">
-      {loadingMore ? (
-        <span className="ac-infinite-spin">Loading more…</span>
-      ) : hasMore && !loading ? (
-        <button onClick={loadMore}>Load more</button>
-      ) : count > 0 ? (
+    <div className="ac-infinite" aria-live="polite">
+      <InfiniteScroll
+        hasMore={hasMore}
+        loading={loading || loadingMore}
+        error={error}
+        itemCount={count}
+        onLoadMore={loadMore}
+      />
+      {!hasMore && !loading && count > 0 && (
         <span>
           {count === data.total
             ? `Showing all ${data.total.toLocaleString()}`
             : `${count.toLocaleString()} of ${data.total.toLocaleString()}`}
         </span>
-      ) : null}
+      )}
     </div>
   );
 }

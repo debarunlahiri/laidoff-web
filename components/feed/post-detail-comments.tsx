@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import CommentForm from "@/components/feed/comment-form";
 import CommentItem from "@/components/feed/comment-item";
 import Popover from "@/components/ui/popover";
@@ -100,9 +101,14 @@ export default function PostDetailComments({ post }: { post: Post }) {
         </p>
       )}
       {list.hasMore && (
-        <button className="text-button" onClick={() => void list.loadMore()}>
-          Load more comments
-        </button>
+        <InfiniteScroll
+          hasMore={list.hasMore}
+          loading={list.loading}
+          error={list.error}
+          itemCount={list.data.length}
+          onLoadMore={list.loadMore}
+          label="Loading comments…"
+        />
       )}
     </section>
   );

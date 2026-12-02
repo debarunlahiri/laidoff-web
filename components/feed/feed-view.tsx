@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import Popover from "@/components/ui/popover";
 import { feedTabs } from "@/config/feed";
 import PostCard from "@/components/feed/post-card";
@@ -161,13 +162,14 @@ export default function FeedView() {
         </p>
       )}
       {feedHasMore && (
-        <button
-          className="secondary"
-          disabled={feedLoading}
-          onClick={() => void loadMorePosts()}
-        >
-          Load more posts
-        </button>
+        <InfiniteScroll
+          hasMore={feedHasMore}
+          loading={feedLoading}
+          error={feedError}
+          itemCount={filteredPosts.length}
+          onLoadMore={loadMorePosts}
+          label="Loading posts…"
+        />
       )}
       {!feedLoading && !feedError && !filteredPosts.length && (
         <div className="empty card">

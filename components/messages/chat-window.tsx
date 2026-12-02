@@ -11,6 +11,7 @@ export default function ChatWindow({
   draft,
   sending,
   loading,
+  error,
   hasMore,
   typing,
   onBack,
@@ -27,6 +28,7 @@ export default function ChatWindow({
   draft: string;
   sending: boolean;
   loading: boolean;
+  error: string;
   hasMore: boolean;
   typing: boolean;
   onBack: () => void;
@@ -55,6 +57,7 @@ export default function ChatWindow({
         conversation={conversation}
         scrollKey={chatOpen}
         loading={loading}
+        error={error}
         hasMore={hasMore}
         typing={typing}
         onLoadOlder={onLoadOlder}

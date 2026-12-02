@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import ConnectionRequests from "@/components/network/connection-requests";
 import NetworkStats from "@/components/network/network-stats";
 import PersonCard from "@/components/network/person-card";
@@ -51,22 +52,24 @@ export default function NetworkView() {
         <p className="empty card">No people to discover yet.</p>
       )}
       {peopleHasMore && (
-        <button
-          className="secondary"
-          disabled={networkLoading}
-          onClick={() => void loadMorePeople()}
-        >
-          Load more people
-        </button>
+        <InfiniteScroll
+          hasMore={peopleHasMore}
+          loading={networkLoading}
+          error={networkError}
+          itemCount={suggestedPeople.length}
+          onLoadMore={loadMorePeople}
+          label="Loading people…"
+        />
       )}
       {connectionsHasMore && (
-        <button
-          className="secondary"
-          disabled={networkLoading}
-          onClick={() => void loadMoreConnections()}
-        >
-          Load more connections
-        </button>
+        <InfiniteScroll
+          hasMore={connectionsHasMore}
+          loading={networkLoading}
+          error={networkError}
+          itemCount={connections.length}
+          onLoadMore={loadMoreConnections}
+          label="Loading connections…"
+        />
       )}
     </>
   );

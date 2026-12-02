@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, RefreshCw, Send, ShieldCheck } from "lucide-react";
@@ -146,14 +147,15 @@ export default function TicketDetail({
             />
           )}
           {messages.hasMore && (
-            <button
-              type="button"
-              className="support-load-more"
-              disabled={messages.loading}
-              onClick={() => void messages.loadMore()}
-            >
-              {messages.loading ? "Loading…" : "Load earlier replies"}
-            </button>
+            <InfiniteScroll
+              hasMore={messages.hasMore}
+              loading={messages.loading}
+              error={messages.error}
+              itemCount={messages.data.length}
+              onLoadMore={messages.loadMore}
+              label="Loading earlier replies…"
+              rootMargin="80px 0px 0px"
+            />
           )}
           {messages.loading && !messages.data.length && <SupportLoading />}
           {[...messages.data].reverse().map((message) =>

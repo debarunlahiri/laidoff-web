@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import NotificationRow from "@/components/notifications/notification-row";
 import type { ApiNotification } from "@/lib/api-types";
 import { notificationMeta } from "@/lib/notification-meta";
@@ -89,12 +90,14 @@ export default function NotificationsView() {
       {group("New", fresh)}
       {group("Earlier", earlier)}
       {notificationsHasMore && (
-        <button
-          className="text-button"
-          onClick={() => void loadMoreNotifications()}
-        >
-          Load more
-        </button>
+        <InfiniteScroll
+          hasMore={notificationsHasMore}
+          loading={notificationsLoading}
+          error={notificationsError}
+          itemCount={notificationItems.length}
+          onLoadMore={loadMoreNotifications}
+          label="Loading notifications…"
+        />
       )}
     </div>
   );

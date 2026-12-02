@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import VerifiedBadge from "@/components/ui/verified-badge";
 import Avatar from "@/components/ui/avatar";
 import UserLink from "@/components/ui/user-link";
@@ -13,6 +14,7 @@ function Status({
   error,
   empty,
   emptyText,
+  itemCount,
   hasMore,
   loadMore,
 }: {
@@ -20,6 +22,7 @@ function Status({
   error: string;
   empty: boolean;
   emptyText: string;
+  itemCount: number;
   hasMore: boolean;
   loadMore: () => void;
 }) {
@@ -29,9 +32,14 @@ function Status({
       {error && <p role="alert">{error}</p>}
       {!loading && !error && empty && <p className="empty card">{emptyText}</p>}
       {hasMore && (
-        <button className="secondary" disabled={loading} onClick={loadMore}>
-          Load more
-        </button>
+        <InfiniteScroll
+          hasMore={hasMore}
+          loading={loading}
+          error={error}
+          itemCount={itemCount}
+          onLoadMore={loadMore}
+          label="Loading people…"
+        />
       )}
     </>
   );
@@ -71,6 +79,7 @@ export function MemberPeople({
         loading={list.loading}
         error={list.error}
         empty={list.data.length === 0}
+        itemCount={list.data.length}
         emptyText={emptyText}
         hasMore={list.hasMore}
         loadMore={() => void list.loadMore()}
@@ -128,6 +137,7 @@ export function MemberReactions({
         loading={list.loading}
         error={list.error}
         empty={list.data.length === 0}
+        itemCount={list.data.length}
         emptyText={
           type === "like"
             ? "No likes on your posts yet."

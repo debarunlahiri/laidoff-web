@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import PillTabs from "@/components/ui/pill-tabs";
 import PostCard from "@/components/feed/post-card";
 import { usePlatform } from "@/providers/platform-provider";
@@ -42,13 +43,14 @@ export default function ExploreView() {
       {feedLoading && <p role="status">Loading conversations…</p>}
       {feedError && <p role="alert">{feedError}</p>}
       {feedHasMore && (
-        <button
-          className="secondary"
-          disabled={feedLoading}
-          onClick={() => void loadMorePosts()}
-        >
-          Load more posts
-        </button>
+        <InfiniteScroll
+          hasMore={feedHasMore}
+          loading={feedLoading}
+          error={feedError}
+          itemCount={visiblePosts.length}
+          onLoadMore={loadMorePosts}
+          label="Loading posts…"
+        />
       )}
       {!feedLoading && !feedError && visiblePosts.length === 0 && (
         <div className="empty card">

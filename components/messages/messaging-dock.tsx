@@ -1,4 +1,6 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
+import { useMessageScroll } from "@/hooks/use-message-scroll";
 import VerifiedBadge from "@/components/ui/verified-badge";
 import LinkifiedText from "@/components/messages/linkified-text";
 import { useFileDrop } from "@/hooks/use-file-drop";
@@ -38,7 +40,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Skeleton, { SkeletonLines } from "@/components/ui/skeleton";
 
 const maxWindows = 2;
@@ -304,12 +306,14 @@ export default function MessagingDock() {
                   </button>
                 ))}
                 {list.hasMore && (
-                  <button
-                    className="text-button msg-dock-more"
-                    onClick={() => void list.loadMore()}
-                  >
-                    Load more
-                  </button>
+                  <InfiniteScroll
+                    hasMore={list.hasMore}
+                    loading={list.loading}
+                    error={list.error}
+                    itemCount={list.data.length}
+                    onLoadMore={list.loadMore}
+                    label="Loading conversations…"
+                  />
                 )}
               </div>
             </>
@@ -355,7 +359,6 @@ function ChatWindow({
   const [sending, setSending] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState("");
-  const log = useRef<HTMLDivElement>(null);
   const { partnerTyping, notifyTyping, stopTyping } = useTyping(row.id);
 
   useEffect(() => {
@@ -370,10 +373,14 @@ function ChatWindow({
     });
   }, [history.data]);
 
-  useEffect(() => {
-    const element = log.current;
-    if (element && !minimized) element.scrollTop = element.scrollHeight;
-  }, [cache.length, minimized, partnerTyping]);
+  const { ref: log, onScroll: onHistoryScroll } = useMessageScroll({
+    conversationId: row.id,
+    firstMessageId: cache[0]?.id,
+    lastMessageId: cache.at(-1)?.id,
+    messageCount: cache.length,
+    revealKey: minimized,
+    typing: partnerTyping,
+  });
 
   // Opening a chat reads it.
   useEffect(() => {
@@ -477,17 +484,20 @@ function ChatWindow({
           <div
             className="msg-window-log"
             ref={log}
+            onScroll={onHistoryScroll}
             role="log"
             aria-live="polite"
           >
             {history.hasMore && (
-              <button
-                className="text-button"
-                disabled={history.loading}
-                onClick={() => void history.loadMore()}
-              >
-                Load earlier messages
-              </button>
+              <InfiniteScroll
+                hasMore={history.hasMore}
+                loading={history.loading}
+                error={history.error}
+                itemCount={cache.length}
+                onLoadMore={history.loadMore}
+                label="Loading earlier messages…"
+                rootMargin="80px 0px 0px"
+              />
             )}
             {history.loading && !cache.length && (
               <SkeletonLines lines={3} label="Loading messages" />

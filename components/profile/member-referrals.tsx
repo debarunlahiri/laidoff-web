@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import ReferralCard from "@/components/referrals/referral-card";
 import { useApiList } from "@/hooks/use-api-resource";
 import type { ApiReferral } from "@/lib/api-types";
@@ -19,9 +20,14 @@ export default function MemberReferrals({ id }: { id: string }) {
         <p className="empty card">No referral opportunities yet.</p>
       )}
       {hasMore && (
-        <button className="secondary" disabled={loading} onClick={loadMore}>
-          Load more referrals
-        </button>
+        <InfiniteScroll
+          hasMore={hasMore}
+          loading={loading}
+          error={error}
+          itemCount={data.length}
+          onLoadMore={loadMore}
+          label="Loading referrals…"
+        />
       )}
     </div>
   );

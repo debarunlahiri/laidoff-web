@@ -110,6 +110,8 @@ export function useApiList<T>(path: string | null, pollMs = 0) {
   const active = useRef<PendingRequest | null>(null);
   const rows = useRef<T[]>(hit ? hit.data.rows : []);
   const busy = useRef(false);
+  const nextOffset = useRef(hit ? hit.data.rows.length : 0);
+  const paginated = useRef(false);
   const pageSize = 50;
   const load = useCallback(
     async (more = false, preserve = false, quiet = false) => {
@@ -128,7 +130,7 @@ export function useApiList<T>(path: string | null, pollMs = 0) {
       busy.current = true;
       setLoading(!quiet);
       setError("");
-      const offset = more ? rows.current.length : 0;
+      const offset = more ? nextOffset.current : 0;
       try {
         const result = await api<T[]>(
           `${path}${path.includes("?") ? "&" : "?"}limit=${pageSize}&offset=${offset}`,
@@ -155,10 +157,16 @@ export function useApiList<T>(path: string | null, pollMs = 0) {
               : result;
           setData(rows.current);
           setResolvedPath(path);
-          setHasMore(result.length === pageSize);
-          if (!more)
+          if (more) paginated.current = true;
+          const preservingPages = preserve && paginated.current;
+          if (!more && !preservingPages) paginated.current = false;
+          if (!preservingPages) {
+            nextOffset.current = offset + result.length;
+            setHasMore(result.length === pageSize);
+          }
+          if (!more && !preservingPages)
             cacheSet(path, {
-              rows: rows.current,
+              rows: result,
               hasMore: result.length === pageSize,
             });
         }
@@ -176,6 +184,8 @@ export function useApiList<T>(path: string | null, pollMs = 0) {
   useEffect(() => {
     const cached = cacheGet<ListEntry<T>>(path);
     rows.current = cached ? cached.data.rows : [];
+    nextOffset.current = rows.current.length;
+    paginated.current = false;
     setData(rows.current);
     setHasMore(cached ? cached.data.hasMore : false);
     if (cached) setResolvedPath(path);

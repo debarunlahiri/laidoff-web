@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import CommentForm from "@/components/feed/comment-form";
 import CommentItem from "@/components/feed/comment-item";
 import { useCommentActions } from "@/hooks/use-comment-actions";
@@ -38,9 +39,14 @@ export default function PostComments({ post }: { post: Post }) {
         <p className="subtle-text">Be the first to offer a kind word.</p>
       )}
       {commentsHasMore && (
-        <button className="text-button" onClick={() => void loadMoreComments()}>
-          Load more comments
-        </button>
+        <InfiniteScroll
+          hasMore={commentsHasMore}
+          loading={commentsLoading}
+          error={commentsError}
+          itemCount={list.length}
+          onLoadMore={loadMoreComments}
+          label="Loading comments…"
+        />
       )}
       <CommentForm
         label="Write a comment"

@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import VerifiedBadge from "@/components/ui/verified-badge";
 import Dialog from "@/components/ui/dialog";
 import { usePlatform } from "@/providers/platform-provider";
@@ -124,12 +125,14 @@ export default function ReferralRequestsDialog() {
         </div>
       ))}
       {referralRequestsHasMore && (
-        <button
-          className="text-button"
-          onClick={() => void loadMoreReferralRequests()}
-        >
-          Load more requests
-        </button>
+        <InfiniteScroll
+          hasMore={referralRequestsHasMore}
+          loading={referralRequestsLoading}
+          error={referralRequestsError}
+          itemCount={referralRequests.length}
+          onLoadMore={loadMoreReferralRequests}
+          label="Loading requests…"
+        />
       )}
     </Dialog>
   );

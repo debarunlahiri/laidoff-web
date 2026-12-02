@@ -63,6 +63,7 @@ export default function MessagesView() {
           draft={message}
           sending={messageSending}
           loading={messagesLoading}
+          error={messagesError}
           hasMore={messagesHasMore}
           typing={partnerTyping}
           onBack={() => setChatOpen(false)}

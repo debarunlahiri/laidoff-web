@@ -1,0 +1,39 @@
+.infinite-scroll {
+  display: flex;
+  min-height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  color: inherit;
+  font-size: 0.875rem;
+}
+
+.infinite-scroll-status,
+.infinite-scroll > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.infinite-scroll-spinner {
+  flex-shrink: 0;
+  animation: infinite-scroll-spin 0.9s linear infinite;
+}
+
+.message-history,
+.msg-window-log {
+  overflow-anchor: none;
+}
+
+@keyframes infinite-scroll-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .infinite-scroll-spinner {
+    animation: none;
+  }
+}

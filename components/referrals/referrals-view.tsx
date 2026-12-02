@@ -1,4 +1,5 @@
 "use client";
+import InfiniteScroll from "@/components/ui/infinite-scroll";
 import PillTabs from "@/components/ui/pill-tabs";
 import ReferralCard from "@/components/referrals/referral-card";
 import ReferralFiltersBar from "@/components/referrals/referral-filters";
@@ -55,13 +56,14 @@ export default function ReferralsView() {
       {board.loading && <Skeleton rows={4} label="Loading referrals" />}
       {board.error && <p role="alert">{board.error}</p>}
       {board.hasMore && (
-        <button
-          className="secondary"
-          disabled={board.loading}
-          onClick={() => void board.loadMore()}
-        >
-          Load more referrals
-        </button>
+        <InfiniteScroll
+          hasMore={board.hasMore}
+          loading={board.loading}
+          error={board.error}
+          itemCount={board.items.length}
+          onLoadMore={board.loadMore}
+          label="Loading referrals…"
+        />
       )}
       {!board.loading && !board.error && board.items.length === 0 && (
         <div className="empty card">
